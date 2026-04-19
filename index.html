@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caption Maker — Professional AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #f5f3ef;
+      --surface:   #ffffff;
+      --border:    #ddd9d0;
+      --navy:      #1a2035;
+      --navy-mid:  #2c3a58;
+      --gold:      #9a7c3a;
+      --gold-lite: #c4a96a;
+      --muted:     #8a8478;
+      --text:      #1e1c18;
+      --text-sub:  #5a5650;
+      --danger:    #b04040;
+      --success:   #3a7a50;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Outfit', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── HEADER ───────────────────────────────── */
+    header {
+      width: 100%;
+      background: var(--navy);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #f0ece4;
+      letter-spacing: 0.03em;
+    }
+
+    .logo span { color: var(--gold-lite); font-style: italic; }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-lite);
+      background: rgba(154,124,58,0.15);
+      border: 1px solid rgba(154,124,58,0.3);
+      padding: 5px 12px;
+      border-radius: 2px;
+    }
+
+    /* ── MAIN ─────────────────────────────────── */
+    main {
+      width: 100%;
+      max-width: 860px;
+      padding: 60px 24px 80px;
+      flex: 1;
+    }
+
+    /* Hero text */
+    .hero {
+      text-align: center;
+      margin-bottom: 52px;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 7vw, 68px);
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero p {
+      margin-top: 16px;
+      font-size: 15px;
+      color: var(--text-sub);
+      font-weight: 300;
+      max-width: 420px;
+      margin-inline: auto;
+      line-height: 1.7;
+    }
+
+    /* ── API KEY NOTICE ───────────────────────── */
+    .api-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 20px 24px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    .api-section label {
+      display: block;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .api-input {
+      flex: 1;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .api-input:focus { border-color: var(--gold); }
+    .api-input::placeholder { color: #b0a898; }
+
+    .api-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .api-hint a { color: var(--gold); text-decoration: none; }
+    .api-hint a:hover { text-decoration: underline; }
+
+    /* ── UPLOAD CARD ──────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      animation: fadeUp 0.5s 0.2s ease both;
+      box-shadow: 0 2px 20px rgba(26,32,53,0.06);
+    }
+
+    /* Drop zone */
+    .drop-zone {
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .drop-zone:hover { background: #faf8f4; }
+    .drop-zone.dragging { background: #fdf9f0; border-color: var(--gold-lite); }
+
+    .drop-zone img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      display: block;
+      background: #f0ece4;
+    }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(245,243,239,0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      backdrop-filter: blur(2px);
+    }
+
+    .drop-zone:hover .drop-overlay.has-image,
+    .drop-zone.dragging .drop-overlay { opacity: 1; }
+
+    .dz-icon {
+      width: 56px;
+      height: 56px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .dz-icon svg { color: var(--gold); }
+
+    .dz-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .dz-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Card footer — generate button */
+    .card-footer {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .file-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    .generate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 32px;
+      background: var(--navy);
+      color: #f0ece4;
+      border: none;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .generate-btn:hover:not(:disabled) {
+      background: var(--navy-mid);
+      transform: translateY(-1px);
+    }
+
+    .generate-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(240,236,228,0.25);
+      border-top-color: #f0ece4;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESULT CARD ──────────────────────────── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(26,32,53,0.06);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .result-header {
+      background: var(--navy);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-lite);
+    }
+
+    .result-tone {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(240,236,228,0.35);
+    }
+
+    .result-body {
+      padding: 30px 28px;
+    }
+
+    .caption-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      line-height: 1.65;
+      color: var(--navy);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .result-actions {
+      padding: 18px 28px 24px;
+      display: flex;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+    }
+
+    .action-btn:hover { background: var(--navy); color: #f0ece4; border-color: var(--navy); }
+    .action-btn.primary { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .action-btn.primary:hover { background: #8a6c28; border-color: #8a6c28; }
+    .action-btn.copied { background: var(--success); border-color: var(--success); color: #fff; }
+
+    /* ── ERROR ────────────────────────────────── */
+    .error-box {
+      background: #fff8f8;
+      border: 1px solid #e8c0b8;
+      border-left: 3px solid var(--danger);
+      border-radius: 4px;
+      padding: 18px 22px;
+      color: var(--danger);
+      font-size: 13px;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .error-box strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* ── FOOTER ───────────────────────────────── */
+    footer {
+      width: 100%;
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    footer span { color: var(--gold); }
+
+    /* ── RESPONSIVE ───────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 14px 20px; }
+      main { padding: 40px 16px 60px; }
+      .card-footer { flex-direction: column; align-items: stretch; }
+      .generate-btn { justify-content: center; }
+      .file-name { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────── -->
+<header>
+  <div class="logo">Caption<span>Maker</span></div>
+  <div class="badge">Professional AI</div>
+</header>
+
+<!-- ── MAIN ───────────────────────────────────── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">✦ Powered by DEEPAK</div>
+    <h1>Upload. Generate.<br><em>Download.</em></h1>
+    <p>Upload any image and receive a single, polished professional caption — ready to download as a text file.</p>
+  </div>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <label>Anthropic API Key</label>
+    <div class="api-row">
+      <input
+        type="password"
+        class="api-input"
+        id="apiKey"
+        placeholder="sk-ant-..."
+        autocomplete="off"
+      />
+    </div>
+    <p class="api-hint">
+      Your key is never stored or sent anywhere except directly to Anthropic.
+      Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+    </p>
+  </div>
+
+  <!-- Upload Card -->
+  <div class="upload-card">
+    <div
+      class="drop-zone"
+      id="dropZone"
+      onclick="document.getElementById('fileInput').click()"
+    >
+      <!-- Empty state -->
+      <div class="drop-overlay" id="emptyState" style="opacity:1;">
+        <div class="dz-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="dz-label">Drop image here or click to browse</div>
+        <div class="dz-sub">JPG · PNG · WEBP · GIF</div>
+      </div>
+
+      <!-- Image preview -->
+      <img id="preview" src="" alt="Preview" style="display:none;" />
+
+      <!-- Hover overlay when image is loaded -->
+      <div class="drop-overlay has-image" id="changeOverlay" style="display:none;">
+        <div class="dz-icon">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="dz-label">Change image</div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="file-name" id="fileName">No file selected</div>
+      <button class="generate-btn" id="generateBtn" disabled onclick="generateCaption()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Generate Caption
+      </button>
+    </div>
+  </div>
+
+  <!-- Result / Error area -->
+  <div id="resultArea"></div>
+
+  <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])" />
+</main>
+
+<!-- ── FOOTER ─────────────────────────────────── -->
+<footer>
+  Made with ❤️ by <span>DEEPAKRAJA</span> · Professional Caption Maker
+</footer>
+
+<!-- ── SCRIPT ──────────────────────────────────── -->
+<script>
+  let imageBase64 = null;
+  let imageMediaType = null;
+  let currentCaption = '';
+
+  /* ── File handling ───────────────────────────── */
+  function handleFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('generateBtn').disabled = false;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target.result;
+      imageBase64 = result.split(',')[1];
+      imageMediaType = file.type;
+
+      const preview = document.getElementById('preview');
+      preview.src = result;
+      preview.style.display = 'block';
+
+      document.getElementById('emptyState').style.opacity = '0';
+      document.getElementById('emptyState').style.pointerEvents = 'none';
+      document.getElementById('changeOverlay').style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Drag & drop ─────────────────────────────── */
+  const dropZone = document.getElementById('dropZone');
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragging');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragging');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragging');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  /* ── Generate caption ────────────────────────── */
+  async function generateCaption() {
+    const apiKey = document.getElementById('apiKey').value.trim();
+    if (!apiKey) {
+      showError('Please enter your Anthropic API key above before generating.');
+      return;
+    }
+    if (!imageBase64) return;
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = `<div class="spinner"></div> Analysing...`;
+
+    showLoading();
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-5',
+          max_tokens: 400,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'image',
+                  source: {
+                    type: 'base64',
+                    media_type: imageMediaType,
+                    data: imageBase64
+                  }
+                },
+                {
+                  type: 'text',
+                  text: `You are a professional copywriter. Analyse this image carefully and write ONE single, polished, professional caption for it.
+
+Requirements:
+- Tone: Authoritative, refined, and brand-appropriate
+- Length: 1–3 sentences max
+- No hashtags, no emojis
+- Suitable for LinkedIn, a brand website, or a corporate publication
+- Make it memorable and specific to what you actually see in the image
+
+Return ONLY the caption text. No quotes, no explanation, no preamble.`
+                }
+              ]
+            }
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `API error ${response.status}`);
+      }
+
+      const data = await response.json();
+      currentCaption = data.content?.find(b => b.type === 'text')?.text?.trim() || '';
+
+      if (!currentCaption) throw new Error('No caption returned. Please try again.');
+
+      showResult(currentCaption);
+
+    } catch (err) {
+      showError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = `
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Regenerate`;
+    }
+  }
+
+  /* ── UI states ───────────────────────────────── */
+  function showLoading() {
+    document.getElementById('resultArea').innerHTML = `
+      <div style="text-align:center; padding: 30px; color: var(--muted); font-size:13px; font-family:'JetBrains Mono',monospace; letter-spacing:0.15em;">
+        Generating your professional caption…
+      </div>`;
+  }
+
+  function showResult(caption) {
+    document.getElementById('resultArea').innerHTML = `
+      <div class="result-card">
+        <div class="result-header">
+          <span class="result-label">✦ Generated Caption</span>
+          <span class="result-tone">Professional Tone</span>
+        </div>
+        <div class="result-body">
+          <p class="caption-text" id="captionText">${escapeHtml(caption)}</p>
+        </div>
+        <div class="result-actions">
+          <button class="action-btn primary" onclick="downloadCaption()">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download .txt
+          </button>
+          <button class="action-btn" id="copyBtn" onclick="copyCaption()">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13
